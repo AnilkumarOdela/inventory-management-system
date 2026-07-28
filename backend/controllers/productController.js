@@ -10,6 +10,7 @@ const {
   updateProduct: updateFallbackProduct,
   removeProduct,
 } = require('../fallbackStore');
+const { seedProductsForUser } = require('../utils/seeder');
 
 const getStatus = (quantity, minimumStock) => {
   if (quantity <= 0) return 'Out of Stock';
@@ -31,6 +32,19 @@ exports.createProduct = async (req, res, next) => {
       supplier,
       barcode,
       image,
+      thumbnail,
+      brand,
+      vehicleType,
+      compatibleVehicles,
+      discountPrice,
+      rating,
+      reviewsCount,
+      specifications,
+      warranty,
+      weight,
+      dimensions,
+      countryOfOrigin,
+      availability,
     } = req.body;
 
     if (!productName || !sku) {
@@ -50,14 +64,27 @@ exports.createProduct = async (req, res, next) => {
       sku: sku.toUpperCase(),
       category,
       description,
-      purchasePrice,
-      sellingPrice,
-      quantity: quantity || 0,
-      minimumStock: minimumStock || 0,
+      purchasePrice: Number(purchasePrice) || 0,
+      sellingPrice: Number(sellingPrice) || 0,
+      quantity: Number(quantity) || 0,
+      minimumStock: Number(minimumStock) || 0,
       supplier,
       barcode,
       image,
-      status: getStatus(quantity || 0, minimumStock || 0),
+      thumbnail: thumbnail || image || '',
+      brand: brand || '',
+      vehicleType: vehicleType || '',
+      compatibleVehicles: compatibleVehicles || '',
+      discountPrice: Number(discountPrice) || 0,
+      rating: Number(rating) || 4.5,
+      reviewsCount: Number(reviewsCount) || 0,
+      specifications: specifications || '',
+      warranty: warranty || '',
+      weight: weight || '',
+      dimensions: dimensions || '',
+      countryOfOrigin: countryOfOrigin || 'Germany',
+      availability: availability || 'In Stock',
+      status: getStatus(Number(quantity) || 0, Number(minimumStock) || 0),
       createdBy: req.user._id,
     };
 
@@ -73,6 +100,18 @@ exports.createProduct = async (req, res, next) => {
 
 exports.getProducts = async (req, res, next) => {
   try {
+    const userId = req.user._id;
+    const useFallback = isFallbackMode();
+
+    // Check and seed if database is empty for user
+    const productCount = useFallback
+      ? await countProducts({ createdBy: userId })
+      : await Product.countDocuments({ createdBy: userId });
+
+    if (productCount === 0) {
+      await seedProductsForUser(userId, useFallback);
+    }
+
     const {
       search = '',
       category = '',
@@ -85,7 +124,7 @@ exports.getProducts = async (req, res, next) => {
       limit = 10,
     } = req.query;
 
-    const query = { createdBy: req.user._id };
+    const query = { createdBy: userId };
 
     if (search) {
       const regex = new RegExp(search, 'i');
@@ -93,6 +132,9 @@ exports.getProducts = async (req, res, next) => {
         { productName: regex },
         { sku: regex },
         { category: regex },
+        { brand: regex },
+        { compatibleVehicles: regex },
+        { supplier: regex },
       ];
     }
 
@@ -115,7 +157,6 @@ exports.getProducts = async (req, res, next) => {
 
     const skip = (Number(page) - 1) * Number(limit);
 
-    const useFallback = isFallbackMode();
     if (useFallback) {
       const result = await listProducts({
         userId: req.user._id,
@@ -165,6 +206,15 @@ exports.getDashboardStats = async (req, res, next) => {
     const userId = req.user._id;
     const useFallback = isFallbackMode();
 
+    // Check and seed if database is empty for user
+    const productCount = useFallback
+      ? await countProducts({ createdBy: userId })
+      : await Product.countDocuments({ createdBy: userId });
+
+    if (productCount === 0) {
+      await seedProductsForUser(userId, useFallback);
+    }
+
     const [totalProducts, lowStockCount, outOfStockCount, inventoryValue, categories] = useFallback
       ? await Promise.all([
           countProducts({ createdBy: userId }),
@@ -187,7 +237,7 @@ exports.getDashboardStats = async (req, res, next) => {
     return res.status(200).json({
       totalProducts,
       totalCategories: categories.length,
-      totalInventoryValue: inventoryValue[0]?.total || 0,
+      totalInventoryValue: useFallback ? inventoryValue : (inventoryValue[0]?.total || 0),
       lowStockCount,
       outOfStockCount,
     });
@@ -237,6 +287,19 @@ exports.updateProduct = async (req, res, next) => {
       'supplier',
       'barcode',
       'image',
+      'thumbnail',
+      'brand',
+      'vehicleType',
+      'compatibleVehicles',
+      'discountPrice',
+      'rating',
+      'reviewsCount',
+      'specifications',
+      'warranty',
+      'weight',
+      'dimensions',
+      'countryOfOrigin',
+      'availability',
       'status',
     ];
 

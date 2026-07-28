@@ -7,7 +7,7 @@ export default function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#090d16] text-[#f8fafc]">
       <TopNavbar onSidebarToggle={() => setSidebarOpen((value) => !value)} />
       <div className="flex min-h-[calc(100vh-72px)]">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />

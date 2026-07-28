@@ -58,6 +58,64 @@ const productSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    thumbnail: {
+      type: String,
+      trim: true,
+    },
+    brand: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+    vehicleType: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+    compatibleVehicles: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+    discountPrice: {
+      type: Number,
+      min: 0,
+    },
+    rating: {
+      type: Number,
+      min: 0,
+      max: 5,
+      default: 4.5,
+    },
+    reviewsCount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    specifications: {
+      type: String,
+      trim: true,
+    },
+    warranty: {
+      type: String,
+      trim: true,
+    },
+    weight: {
+      type: String,
+      trim: true,
+    },
+    dimensions: {
+      type: String,
+      trim: true,
+    },
+    countryOfOrigin: {
+      type: String,
+      trim: true,
+    },
+    availability: {
+      type: String,
+      trim: true,
+    },
     status: {
       type: String,
       enum: ['In Stock', 'Low Stock', 'Out of Stock'],

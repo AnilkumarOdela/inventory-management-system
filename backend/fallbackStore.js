@@ -60,6 +60,19 @@ const createProduct = async (productData) => {
     supplier: productData.supplier || '',
     barcode: productData.barcode || '',
     image: productData.image || '',
+    thumbnail: productData.thumbnail || productData.image || '',
+    brand: productData.brand || '',
+    vehicleType: productData.vehicleType || '',
+    compatibleVehicles: productData.compatibleVehicles || '',
+    discountPrice: safeNumber(productData.discountPrice),
+    rating: safeNumber(productData.rating) || 4.5,
+    reviewsCount: safeNumber(productData.reviewsCount) || 0,
+    specifications: productData.specifications || '',
+    warranty: productData.warranty || '',
+    weight: productData.weight || '',
+    dimensions: productData.dimensions || '',
+    countryOfOrigin: productData.countryOfOrigin || 'Germany',
+    availability: productData.availability || 'In Stock',
     status: getStatus(safeNumber(productData.quantity), safeNumber(productData.minimumStock)),
     createdBy: productData.createdBy,
     createdAt: new Date(),
@@ -82,7 +95,14 @@ const listProducts = async ({ userId, search, category, status, minPrice, maxPri
   if (search) {
     const safeSearch = String(search).trim().toLowerCase();
     filtered = filtered.filter((product) => {
-      return [product.productName, product.sku, product.category].some((value) =>
+      return [
+        product.productName,
+        product.sku,
+        product.category,
+        product.brand,
+        product.supplier,
+        product.compatibleVehicles
+      ].some((value) =>
         String(value || '').toLowerCase().includes(safeSearch),
       );
     });
